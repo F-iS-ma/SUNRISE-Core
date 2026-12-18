@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="22" role="img" aria-label="AI 사용 여부: 사용">
+  <rect width="130" height="22" rx="4" fill="#27364a"/>
+  <path fill="#126849" d="M86 0h40q4 0 4 4v14q0 4-4 4H86z"/>
+  <g fill="white" font-family="sans-serif" font-size="12" text-anchor="middle">
+    <text x="43" y="15">AI 사용 여부</text><text x="108" y="15">사용</text>
+  </g>
+</svg>
