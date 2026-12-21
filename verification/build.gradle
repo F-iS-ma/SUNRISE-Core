@@ -5,12 +5,13 @@ repositories { mavenCentral() }
 sourceSets {
     main {
         java.srcDirs = ['../src/main/java']
-        java.exclude '**/Sunrise.java', '**/BackpackAccess.java', '**/ServerRules.java', '**/forge/**', '**/mixin/**'
+        java.exclude '**/Sunrise.java', '**/BackpackAccess.java', '**/ServerRules.java', '**/Rewards.java', '**/forge/**', '**/mixin/**'
         resources.srcDirs = ['../src/main/resources']
     }
     test.java.srcDirs = ['../src/test/java']
 }
 dependencies {
+    implementation "com.google.code.gson:gson:2.10"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
 }

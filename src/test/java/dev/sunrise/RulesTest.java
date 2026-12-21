@@ -36,13 +36,35 @@ class RulesTest {
         assertFalse(on.rejectTable("minecraft:enchanted_book"));
     }
 
+    @Test void backpackBanIsSpecificToCraftingOutput() {
+        assertTrue(on.rejectRecipe("backpacked:backpack", true));
+        assertFalse(on.rejectRecipe("backpacked:backpack", false));
+        assertFalse(on.rejectRecipe("backpacked:unlock_token", true));
+        assertFalse(on.rejectRecipe("backpacked:oak_backpack_shelf", true));
+        assertFalse(on.rejectRecipe("other:backpack", true));
+        assertTrue(on.rejectRecipe("minecraft:enchanting_table", true));
+    }
+
+    @Test void previousConfigDefaultsToBlockingCraftsWithoutRewriting() throws IOException {
+        Files.createDirectories(dir);
+        String previous = "limitBackpacks=false\nblockVillagerTrades=false\nblockEnchantingTables=false";
+        Path file = Files.writeString(dir.resolve("rules.properties"), previous);
+        assertEquals(new RulePolicy(false, false, false, true), Config.rules(dir));
+        assertEquals(previous, Files.readString(file));
+        Files.writeString(file, previous + "\nblockBackpackCrafting=maybe");
+        assertThrows(IOException.class, () -> Config.rules(dir));
+    }
+
     @Test void independentSwitches() throws IOException {
-        assertEquals(new RulePolicy(true, true, true), Config.rules(dir));
-        for (int mask = 0; mask < 8; mask++) {
+        assertEquals(new RulePolicy(true, true, true, true), Config.rules(dir));
+        for (int mask = 0; mask < 16; mask++) {
             boolean bags = (mask & 1) != 0, trades = (mask & 2) != 0, tables = (mask & 4) != 0;
+            boolean blockCraft = (mask & 8) != 0;
             Files.writeString(dir.resolve("rules.properties"), "limitBackpacks=" + bags
-                + "\nblockVillagerTrades=" + trades + "\nblockEnchantingTables=" + tables);
+                + "\nblockVillagerTrades=" + trades + "\nblockEnchantingTables=" + tables
+                + "\nblockBackpackCrafting=" + blockCraft);
             RulePolicy policy = Config.rules(dir);
+            assertEquals(blockCraft, policy.rejectRecipe("backpacked:backpack", true));
             assertEquals(bags, policy.rejectTransfer(1, 1, 0));
             assertEquals(trades, policy.rejectTrade(true));
             assertEquals(tables, policy.rejectTable("minecraft:enchanting_table"));

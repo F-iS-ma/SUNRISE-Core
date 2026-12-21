@@ -1,0 +1,20 @@
+# Merge these keys into the existing sections while the server is stopped.
+# Back up the world and empty previously accessible slots 10-54 first.
+[equipable]
+maxEquipable = 1
+
+[inventory.size]
+columns = 9
+rows = 5
+
+[inventory.slots]
+initialUnlockedSlots = 9
+unlockAllSlots = false
+allowUnlockingUsingUnlockToken = true
+
+[inventory.slots.unlockCost]
+paymentType = "ITEM"
+paymentItem = "backpacked:unlock_token"
+useCustomCosts = false
+minCost = 1
+maxCost = 1

@@ -51,6 +51,7 @@ public final class Sunrise {
         if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
             MinecraftForge.EVENT_BUS.register(this);
             MinecraftForge.EVENT_BUS.register(new ServerRules(dir));
+            MinecraftForge.EVENT_BUS.register(new Rewards(dir));
         }
     }
 
@@ -195,6 +196,7 @@ public final class Sunrise {
             .then(command("cancel", s -> control(CANCELLING)));
         event.getDispatcher().register(literal("sunrise").requires(s -> s.hasPermission(3))
             .then(gate).then(inspection)
+            .then(literal("rewards").then(command("status", s -> Rewards.status())))
             .then(literal("rules").then(command("status", s -> ServerRules.status()))));
     }
 

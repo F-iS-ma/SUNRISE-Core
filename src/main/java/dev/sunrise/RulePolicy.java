@@ -1,8 +1,10 @@
 package dev.sunrise;
 
 /** All decisions use server-side state before the operation. */
-record RulePolicy(boolean limitBackpacks, boolean blockVillagerTrades, boolean blockEnchantingTables) {
-    static final RulePolicy DEFAULT = new RulePolicy(true, true, true);
+record RulePolicy(boolean limitBackpacks, boolean blockVillagerTrades, boolean blockEnchantingTables,
+                  boolean blockBackpackCrafting) {
+    static final RulePolicy DEFAULT = new RulePolicy(true, true, true, true);
+    static final String BACKPACK = "backpacked:backpack";
     static final String TABLE = "minecraft:enchanting_table";
 
     boolean rejectTransfer(int owned, int incoming, int outgoing) {
@@ -12,6 +14,10 @@ record RulePolicy(boolean limitBackpacks, boolean blockVillagerTrades, boolean b
 
     boolean rejectTrade(boolean villager) {
         return blockVillagerTrades && villager;
+    }
+
+    boolean rejectRecipe(String output, boolean crafting) {
+        return rejectTable(output) || (crafting && blockBackpackCrafting && BACKPACK.equals(output));
     }
 
     boolean rejectTable(String id) {

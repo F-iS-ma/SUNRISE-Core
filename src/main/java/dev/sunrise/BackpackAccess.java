@@ -36,7 +36,7 @@ final class BackpackAccess {
     }
 
     private BackpackAccess() throws ReflectiveOperationException {
-        item = ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse("backpacked:backpack"));
+        item = ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(RulePolicy.BACKPACK));
         if (item == null) throw new IllegalStateException("Missing backpack item");
         Class<?> keys = Class.forName(ROOT + "core.ModSyncedDataKeys");
         equipped = keys.getField("BACKPACKS").get(null);

@@ -4,9 +4,9 @@
 
 이 프로젝트는 개발 과정에서 AI의 도움을 받았습니다.
 
-Minecraft Java Edition 1.20.1 전용 서버에서 네더와 엔드의 개방 시간을 관리하고, 저장된 월드를 검사해 필수 구조물과 바이옴을 포함하는 범위를 찾는 모드입니다. 배낭 소지 한도, 주민 거래, 인챈트 테이블 규칙도 각각 설정할 수 있습니다. 클라이언트에 Core를 요구하지 않도록 설정했으며 Chunky API를 사용하지 않습니다.
+Minecraft Java Edition 1.20.1 전용 서버에서 네더와 엔드의 개방 시간을 관리하고, 저장된 월드를 검사해 필수 구조물과 바이옴을 포함하는 범위를 찾는 모드입니다. 배낭 제작과 소지 한도, 주민 거래, 인챈트 테이블, 인챈트북 가중치와 배낭 해금 토큰 획득을 설정할 수 있습니다. 클라이언트에 Core를 요구하지 않도록 설정했으며 Chunky API를 사용하지 않습니다.
 
-**검증 상태** · Java 17에서 Forge 전체 빌드와 JUnit 테스트 16개를 통과했습니다. 배포 JAR로 로컬 전용 서버를 실행했습니다. [1.1.0 규칙 시험과 미실행 항목](RULE_TESTS.md) 및 [기존 기능 시험](SERVER_TESTS.md)을 확인하세요.
+**검증 상태** · Java 17에서 Forge 전체 빌드와 JUnit 테스트 26개를 통과했습니다. 배포 JAR로 로컬 전용 서버를 실행했습니다. [1.2.1 배낭 제작 및 1.2.0 전리품·해금 시험](REWARD_TESTS.md), [1.1.0 규칙 시험과 미실행 항목](RULE_TESTS.md) 및 [기존 기능 시험](SERVER_TESTS.md)을 확인하세요.
 
 ## 필수 의존성
 
@@ -27,8 +27,12 @@ Minecraft와 Forge 배포 페이지는 이 환경에서 접근이 차단됐습�
 |---|---|---|---|
 | Backpacked | 3.0.0-beta.9 | [1.20.1 소스](https://github.com/MrCrayfish/Backpacked/tree/a76f5d1649b81cffe3bef695ea4dd317b8110947) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/backpacked) |
 | Framework | 0.8.0 | [Framework](https://github.com/MrCrayfish/Framework) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/framework) |
+| Hands-On Fishing | Forge 1.1.6 | [handson-fishing](https://github.com/Pocky-l/handson-fishing) | [공식 릴리스](https://github.com/Pocky-l/handson-fishing/releases/tag/v1.1.6) |
+| Diegesis | 1.0.0-beta.28, Hands-On Fishing 선행 모드 | [diegesis](https://github.com/Pocky-l/diegesis) | [공식 릴리스](https://github.com/Pocky-l/diegesis/releases/tag/v1.0.0-beta.28) |
+| Starcatcher | 5.4 Forge 1.20.1 소스 검토, 동시 실행 미검증 | [starcatcher](https://github.com/wdiscute/starcatcher/tree/1.20.1) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/starcatcher) |
+| Spiral Abyss | 1.0.10 차원 ID 확인, 보상 연동 없음 | [SpiralAbyss](https://github.com/PlaIsMe/SpiralAbyss/tree/1.20.1) | 차원 식별에 설치 불필요 |
 
-Core는 서버에만 설치합니다. 배낭을 사용할 때는 Backpacked와 그 필수 의존성 Framework의 **Forge 1.20.1용** 파일을 서버와 클라이언트 양쪽에 설치하세요. 시험에는 배포처 접근 제한으로 공식 소스를 별도 빌드했습니다. 두 모드는 Core에 포함되지 않습니다.
+Core는 서버에만 설치합니다. 배낭을 사용할 때는 Backpacked와 그 필수 의존성 Framework의 **Forge 1.20.1용** 파일을 서버와 클라이언트 양쪽에 설치하세요. Backpacked와 Framework는 배포처 접근 제한으로 공식 소스를 별도 빌드해 시험했습니다. 선택 모드는 Core에 포함되지 않습니다.
 
 ## 빌드와 설치
 
@@ -39,29 +43,64 @@ JDK 17을 지정한 뒤 저장소 루트에서 실행합니다. Windows에서는
 ./gradlew clean build                  # Forge 개발 환경, 테스트 및 reobfJar
 ```
 
-1. 전체 빌드 성공 후 배포 파일은 `build/libs/sunrise_core-1.1.0.jar`입니다. 독립 검사 결과는 배포용이 아닙니다.
+1. 전체 빌드 성공 후 배포 파일은 `build/libs/sunrise_core-1.2.1.jar`입니다. 독립 검사 결과는 배포용이 아닙니다.
 2. 별도 폴더에 Forge 1.20.1 서버를 설치하고 서버를 중지한 상태에서 JAR을 `mods/`에 넣습니다. 기존 월드와 설정은 백업합니다.
 3. 서버 운영자가 Minecraft EULA를 확인하고 동의한 환경에서 Forge 서버를 실행합니다. 개발 서버는 `./gradlew runServer`이며 작업 폴더는 `run/`입니다.
 4. 최초 기동 때 서버 기준 `config/sunrise_core/`에 기본 설정이 생성됩니다. UTF-8로 한 줄에 `키=값`을 쓰고 주석은 별도 줄 첫 글자에 `#`을 씁니다. 아래 명령은 **권한 레벨 3 이상** 전용입니다. 콘솔에서는 앞의 슬래시를 뺍니다. 일반 플레이어의 명령 트리에는 Core가 표시되지 않지만 직접 자동완성 패킷을 보내면 최상위 이름 `sunrise`가 반환될 수 있습니다. 설정과 보고서 값은 제안하지 않습니다.
 
 ## 서버 규칙
 
-서버의 [`config/sunrise_core/rules.properties`](src/main/resources/rules.properties)를 수정한 뒤 **`/reload`** 또는 서버 재시작으로 적용합니다. `/reload`는 데이터팩 전체를 다시 읽습니다. `/sunrise rules status`에서 적용값과 Backpacked 연동 여부를 확인하세요. 세 키를 모두 쓰고 값은 소문자 `true` 또는 `false`로 지정합니다. 잘못된 설정은 세 값 모두 이전 상태를 유지하며 첫 기동 오류 시 기본값을 사용합니다.
+서버의 [`config/sunrise_core/rules.properties`](src/main/resources/rules.properties)를 수정한 뒤 **`/reload`** 또는 서버 재시작으로 적용합니다. `/reload`는 데이터팩 전체를 다시 읽습니다. `/sunrise rules status`에서 적용값과 Backpacked 연동 여부를 확인하세요. 기존 세 키는 필수이며 새 키 `blockBackpackCrafting`은 생략해도 기본값 `true`가 적용됩니다. 각 값은 소문자 `true` 또는 `false`로 지정합니다. 잘못된 설정은 모든 규칙이 이전 상태를 유지하며 첫 기동 오류 시 기본값을 사용합니다.
 
 | 키 | 기본값 | 켰을 때 |
 |---|---|---|
 | `limitBackpacks` | `true` | 장착, 인벤토리, 보조손, 커서의 Backpacked 배낭을 플레이어별로 합산해 추가 취득을 막습니다. |
+| `blockBackpackCrafting` | `true` | 배낭을 소지하지 않은 경우에도 `backpacked:backpack`을 결과로 만드는 기본 및 대체 조합을 차단합니다. |
 | `blockVillagerTrades` | `true` | 주민의 거래 화면 진입과 거래를 막습니다. 떠돌이 상인과 별도 상인, 주민의 거래 외 행동은 허용합니다. |
 | `blockEnchantingTables` | `true` | 결과가 `minecraft:enchanting_table`인 제작법을 동기화 전에 제거하고 설치된 테이블의 사용을 막습니다. 테이블을 재료로 쓰는 제작법과 모루는 유지합니다. |
 
 규칙을 켜면 이미 열린 제한 대상 거래·인챈트 메뉴도 닫힙니다. 거부 안내는 당사자에게만 전송하며 같은 동작이 이어지는 동안 억제합니다. 해당 규칙을 끄고 다시 로드하면 원래 동작으로 돌아갑니다.
 
-### Backpacked 적용 순서
+**기본 배낭 지급은 별도 시스템에서 처리합니다.** Core는 접속 시 배낭을 지급하지 않습니다. 제작 금지와 1개 소지 제한은 독립적으로 적용됩니다. 배낭을 재료로 사용하는 다른 조합, 기존 배낭의 보관·장착, 해금 토큰 사용은 제작 금지 대상에 포함되지 않습니다. 제작을 다시 허용하려면 `blockBackpackCrafting=false`를 설정하고 `/reload`하세요.
 
-1. **기존 월드, 플레이어 데이터와 설정을 백업**합니다. 기존 설정에서 오프라인 플레이어를 포함한 전원의 여분 장착 배낭을 먼저 상자 등에 보관합니다. 정리가 끝나기 전에는 장착 한도를 낮추지 마세요. [원본의 목록 조회](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/BackpackHelper.java#L150-L160)가 슬롯 수를 맞추면서 초과 장비를 월드에 내보낼 수 있습니다.
-2. 서버를 중지하고 `config/backpacked.backpack.toml`의 `[equipable]`에서 `maxEquipable = 1`로 설정합니다. Core는 이 파일을 덮어쓰지 않습니다. 장착 한도만으로 직접 소지 수량은 제한되지 않습니다.
-3. 54칸 서버에서는 `config/backpacked.server.toml`의 `[backpack]`에서 `inventorySizeColumns = 9`, `inventorySizeRows = 6`인지 확인하세요. 시험한 beta.9의 [BackpackItem](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/item/BackpackItem.java#L49-L57)은 이 값을 사용합니다. `backpacked.backpack.toml`의 `[inventory.size]`도 9×6으로 맞추고 54칸 전체를 개방하려면 `[inventory.slots]`의 `unlockAllSlots = true`를 확인하세요.
-4. 재시작 후 `limitBackpacks=true`, `Backpacked=true`를 확인합니다. 연동이 꺼지거나 모드가 없으면 `Backpacked=false`입니다. 모드를 설치하고 제한을 켰는데도 false면 로그와 버전을 확인하세요. 외부 상자에는 여러 개를 둘 수 있고 기존 초과분은 옮기거나 내려놓을 수 있습니다. 장착·해제와 일대일 교환에는 원본 모드의 제한이 적용됩니다.
+### Backpacked 수납 칸 설정과 이전
+
+새 배낭은 **9칸으로 시작해 45칸까지** 확장합니다. 생존 모드에서 `backpacked:unlock_token` 1개가 수납 칸 1개를 열며 36개면 전부 열립니다. 토큰은 배낭 소지 수에 포함되지 않습니다. 해금과 결제는 Backpacked가 담당합니다. Core는 토큰을 획득하는 경로만 추가하고 기존 TOML과 배낭 NBT를 변경하지 않습니다.
+
+1. **월드·플레이어 데이터·설정을 함께 백업**하세요. 기존 54칸 서버에서는 먼저 기존 설정으로 오프라인 플레이어와 외부 보관함의 배낭까지 확인합니다. 46~54칸의 아이템과 여분 장착 배낭을 상자로 옮기세요. 전체 해금을 끄면 10~45칸도 잠길 수 있으므로 **첫 9칸 외의 내용물은 모두 옮기는 것이 안전합니다**. [원본 모드](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/BackpackHelper.java#L150-L160)는 줄어든 슬롯의 물품을 월드에 내보낼 수 있습니다.
+2. 서버를 중지합니다. 아래 두 예시에서 해당 키만 기존 섹션에 병합하세요. 파일 전체 교체와 중복 섹션 추가는 피하세요. 장착 및 증강 칸의 결제 설정은 그대로 둡니다.
+
+| 서버 파일과 예시 | 설정할 값 |
+|---|---|
+| [`config/backpacked.server.toml`](examples/backpacked.server.toml) | `[backpack]`의 `inventorySizeColumns = 9`, `inventorySizeRows = 5`. beta.9의 [실제 크기 조회](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/item/BackpackItem.java#L49-L57)에 쓰입니다. |
+| [`config/backpacked.backpack.toml`](examples/backpacked.backpack.toml) | `[equipable]`의 `maxEquipable = 1`, `[inventory.size]`의 `columns = 9`, `rows = 5` |
+| 같은 파일의 `[inventory.slots]` | `initialUnlockedSlots = 9`, `unlockAllSlots = false`, `allowUnlockingUsingUnlockToken = true` |
+| 같은 파일의 `[inventory.slots.unlockCost]` | `paymentType = "ITEM"`, `paymentItem = "backpacked:unlock_token"`, `useCustomCosts = false`, `minCost = 1`, `maxCost = 1` |
+
+3. 재시작 후 `/sunrise rules status`의 `limitBackpacks=true`, `Backpacked=true`를 확인합니다. 생존 플레이어가 커서 또는 인벤토리의 토큰으로 해금하는지 확인하세요. [원본 결제 코드](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/inventory/container/UnlockableController.java#L91-L149)는 수납용 결제 유형이 EXPERIENCE면 경험치도 허용합니다. 크리에이티브는 원본의 무료 해금 규칙을 따릅니다. 이미 열린 칸에는 추가 비용이 없으며 Core는 다른 토큰 사용처를 만들지 않습니다.
+
+## 인챈트북과 해금 토큰 획득
+
+서버의 [`config/sunrise_core/rewards.properties`](src/main/resources/rewards.properties)를 수정하고 `/reload` 또는 재시작한 뒤 `/sunrise rewards status`로 확인하세요. 설정 오류 시 마지막 정상 설정을 사용합니다. 처음부터 잘못된 파일이면 보상 변경을 적용하지 않습니다. Backpacked나 토큰 아이템이 없으면 토큰 경로만 중지하고 로그를 남깁니다.
+
+| 키 | 초기값 | 설명 |
+|---|---|---|
+| `fishingBooks`, `structureBooks` | 각각 `true` | 낚시 보물과 구조물 전리품에서 인챈트북 가중치 변경을 각각 켭니다. |
+| `bookMultiplier` | `2` | 기본 가중치에 곱하는 정수 1~100. 1은 원래 값입니다. |
+| `tokens` | `true` | 농사·사냥·낚시 토큰 획득을 함께 켭니다. 기존 토큰 결제는 Backpacked 설정을 따릅니다. |
+| `tokenWeight` | `1` | **미확정 시험값**. 보물 안에서 경쟁하는 가중치 0~1,000,000. 0은 세 경로 모두 끕니다. |
+| `tokenCount` | `1` | 한 번 당첨될 때 받는 토큰 수 1~64 |
+| `baseTreasureChance` | `0.05` | 보정 없는 개방 수역에서 보물로 진입하는 기준 확률 B(0~1). 농사와 사냥에만 사용합니다. |
+| `baseWeightOverride` | `0` | 0은 책 조정 후 토큰을 제외한 보물 가중치 합 W를 자동 계산합니다. 외부 모드 보정 시 1~100,000,000으로 직접 지정합니다. |
+| `crops` | 밀·당근·감자·사탕무·네더 사마귀·코코아·달콤한 열매 | 쉼표로 구분한 블록 ID. 생존 계열 플레이어의 성숙한 작물 파괴 또는 성공한 우클릭으로 실제 제거·성장 단계 초기화 시 추첨합니다. `CropBlock`과 정수 `age`를 지원합니다. |
+| `monsters` | 좀비 등 [기본 목록](src/main/resources/rewards.properties) | 쉼표로 구분한 엔티티 ID. 플레이어가 처치한 `Mob` 중 `Enemy`에 한정합니다. 두 대상 목록은 각각 비우면 해당 경로가 꺼집니다. |
+| `excludedDimensions` | `spiral_abyss:spiral_abyss` | 사냥에서 제외할 차원 ID 목록. 비경에서 일반 몬스터 처치로 추가 지급하지 않습니다. |
+
+**계산 예시** · 1.20.1 기본 낚시 보물 6종의 가중치 합은 6입니다. 책만 1에서 2로 올리면 W=7입니다. 토큰 가중치 w=1이면 T=w/(W+w)=12.5%, 농작물 한 포기와 몬스터 한 마리의 확률 P=B×T=0.625%입니다. 기본 낚시 한 번당 인챈트북 확률은 5%×2/8=1.25%입니다. 실제 낚시에는 P를 다시 곱하지 않습니다.
+
+- 낚시 보물 `minecraft:gameplay/fishing/treasure`와 구조물 `chests/`, `archaeology/` 경로의 인챈트북 및 인챈트 함수가 붙은 책만 조정합니다. 기존 인챈트 함수·레벨·조건·다른 항목의 가중치·행운 보정은 유지합니다. 비경 전리품은 제외합니다. 비경 보상, 산타 선물과 날씨 이벤트는 구현하지 않습니다.
+- 토큰은 보물 단일 풀의 단일 추첨에만 참여합니다. 이미 토큰이 있거나 여러 풀·반복 추첨을 쓰는 경우 Core 토큰 지급을 중지합니다. 모드가 다른 테이블을 직접 호출하거나 추첨 후 다시 지급하는 경우는 별도 점검하세요.
+- 운영 환경에서는 기본 장비로 추가 효과 없이 개방 수역에서 전리품이 나온 횟수와 보물 진입 횟수를 세어 B를 보정하세요. 모드가 조건·태그·추가 가중치를 쓰면 해당 조건을 만족하는 **책 변경 후** 항목의 유효 가중치 합을 W로 지정합니다. 설정 재적용 후 상태 명령의 B·T·P와 실측값을 비교하세요. 날씨·행운 등 일시적인 낚시 보너스는 농사와 사냥 기준값에 반영하지 않습니다.
 
 ### 호환 범위
 

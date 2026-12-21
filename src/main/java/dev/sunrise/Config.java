@@ -75,9 +75,36 @@ final class Config {
     static RulePolicy rules(Path dir) throws IOException {
         Config c = new Config(dir, "rules.properties");
         RulePolicy rules = new RulePolicy(c.bool("limitBackpacks"), c.bool("blockVillagerTrades"),
-            c.bool("blockEnchantingTables"));
+            c.bool("blockEnchantingTables"),
+            // Existing installations have only the original three keys.
+            !c.values.containsKey("blockBackpackCrafting") || c.bool("blockBackpackCrafting"));
         c.finish();
         return rules;
+    }
+
+    static RewardPolicy rewards(Path dir) throws IOException {
+        Config c = new Config(dir, "rewards.properties");
+        var policy = new RewardPolicy(c.bool("fishingBooks"), c.bool("structureBooks"),
+            c.number("bookMultiplier", 1, 100), c.bool("tokens"), c.number("tokenWeight", 0, 1000000),
+            c.number("tokenCount", 1, 64), c.get("baseTreasureChance", Config::probability),
+            c.number("baseWeightOverride", 0, 100000000), c.ids("crops"), c.ids("monsters"),
+            c.ids("excludedDimensions"));
+        c.finish();
+        return policy;
+    }
+
+    private Set<String> ids(String key) throws IOException {
+        return get(key, value -> {
+            Set<String> ids = new HashSet<>();
+            if (!value.isEmpty()) for (String part : value.split(",", -1)) ids.add(id(part.strip()));
+            return Set.copyOf(ids);
+        });
+    }
+
+    private static double probability(String s) {
+        double value = Double.parseDouble(s);
+        if (!(value >= 0 && value <= 1)) throw new IllegalArgumentException();
+        return value;
     }
 
     static Scan scan(Path dir) throws IOException {

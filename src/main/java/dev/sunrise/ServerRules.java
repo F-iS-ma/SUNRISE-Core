@@ -13,7 +13,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -27,6 +28,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class ServerRules {
     private static final String TRADE = "주민과 거래할 수 없습니다.";
     private static final String TABLE = "인챈트 테이블은 제작하거나 사용할 수 없습니다.";
+    private static final String CRAFT_BAG = "배낭은 제작할 수 없습니다.";
     private static final String BAG = "배낭은 한 번에 하나만 소지할 수 있습니다.";
     private static final Map<UUID, Map<String, Long>> notices = new HashMap<>();
     private static RulePolicy policy = RulePolicy.DEFAULT;
@@ -69,11 +71,11 @@ public final class ServerRules {
             LogUtils.getLogger().error("SUNRISE rules.properties could not be applied. Check /sunrise rules status");
         }
         bags = policy.limitBackpacks() ? BackpackAccess.connect() : null;
-        if (policy.blockEnchantingTables()) {
+        if (policy.blockEnchantingTables() || policy.blockBackpackCrafting()) {
             var manager = server.getRecipeManager();
             List<Recipe<?>> remaining = new ArrayList<>(manager.getRecipes());
-            if (remaining.removeIf(r -> policy.rejectTable(
-                    String.valueOf(ForgeRegistries.ITEMS.getKey(r.getResultItem(server.registryAccess()).getItem()))))) {
+            if (remaining.removeIf(r -> policy.rejectRecipe(
+                    itemId(r.getResultItem(server.registryAccess())), r.getType() == RecipeType.CRAFTING))) {
                 manager.replaceRecipes(remaining);
             }
         }
@@ -86,6 +88,10 @@ public final class ServerRules {
                 }
             }
         }
+    }
+
+    private static String itemId(ItemStack stack) {
+        return String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
     }
 
     private static void warn(ServerPlayer player, String text) {
@@ -177,10 +183,13 @@ public final class ServerRules {
         }
         if (index < 0 || index >= menu.slots.size()) return false;
         Slot slot = menu.getSlot(index);
-        if (policy.blockEnchantingTables() && slot instanceof ResultSlot
-                && slot.getItem().is(Items.ENCHANTING_TABLE)) {
-            reject(p, TABLE);
-            return true;
+        // Also guard dynamic crafting outputs and stale previews before ingredients are consumed.
+        if (slot instanceof ResultSlot) {
+            String output = itemId(slot.getItem());
+            if (policy.rejectRecipe(output, true)) {
+                reject(p, RulePolicy.BACKPACK.equals(output) ? CRAFT_BAG : TABLE);
+                return true;
+            }
         }
         if (bags != null && bags.rejectClick(p, slot, button, type, policy)) {
             reject(p, BAG);
@@ -189,7 +198,7 @@ public final class ServerRules {
         return false;
     }
 
-    public static boolean denyCreative(ServerPlayer p, int slot, net.minecraft.world.item.ItemStack item) {
+    public static boolean denyCreative(ServerPlayer p, int slot, ItemStack item) {
         if (!p.server.isSameThread() || bags == null || !p.isCreative() || slot < 1 || slot > 45) return false;
         int incoming = bags.count(item);
         if (incoming == 0 || !bags.wouldAdd(p, incoming, bags.count(p.inventoryMenu.getSlot(slot).getItem()), policy))
