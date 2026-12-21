@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.sunrise.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "server": [
+    "MenuMixin",
+    "QuickMoveMixin",
+    "CreativeMixin",
+    "VillagerMixin",
+    "EnchantmentMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

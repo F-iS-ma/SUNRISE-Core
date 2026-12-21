@@ -5,7 +5,7 @@ repositories { mavenCentral() }
 sourceSets {
     main {
         java.srcDirs = ['../src/main/java']
-        java.exclude '**/Sunrise.java'
+        java.exclude '**/Sunrise.java', '**/BackpackAccess.java', '**/ServerRules.java', '**/forge/**', '**/mixin/**'
         resources.srcDirs = ['../src/main/resources']
     }
     test.java.srcDirs = ['../src/test/java']

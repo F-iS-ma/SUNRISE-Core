@@ -72,6 +72,14 @@ final class Config {
         return new Gates(enabled, zone, Map.copyOf(rules));
     }
 
+    static RulePolicy rules(Path dir) throws IOException {
+        Config c = new Config(dir, "rules.properties");
+        RulePolicy rules = new RulePolicy(c.bool("limitBackpacks"), c.bool("blockVillagerTrades"),
+            c.bool("blockEnchantingTables"));
+        c.finish();
+        return rules;
+    }
+
     static Scan scan(Path dir) throws IOException {
         Config c = new Config(dir, "scan.properties");
         boolean enabled = c.bool();
@@ -132,7 +140,11 @@ final class Config {
     }
 
     private boolean bool() throws IOException {
-        return get("enabled", s -> switch (s) {
+        return bool("enabled");
+    }
+
+    private boolean bool(String key) throws IOException {
+        return get(key, s -> switch (s) {
             case "true" -> true;
             case "false" -> false;
             default -> throw new IllegalArgumentException();

@@ -48,7 +48,10 @@ public final class Sunrise {
     private record Notice(String text, long time) {}
 
     public Sunrise() {
-        if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) MinecraftForge.EVENT_BUS.register(this);
+        if (FMLEnvironment.dist == Dist.DEDICATED_SERVER) {
+            MinecraftForge.EVENT_BUS.register(this);
+            MinecraftForge.EVENT_BUS.register(new ServerRules(dir));
+        }
     }
 
     @SubscribeEvent public void start(ServerStartingEvent event) {
@@ -191,7 +194,8 @@ public final class Sunrise {
             .then(command("resume", s -> control(RUNNING)))
             .then(command("cancel", s -> control(CANCELLING)));
         event.getDispatcher().register(literal("sunrise").requires(s -> s.hasPermission(3))
-            .then(gate).then(inspection));
+            .then(gate).then(inspection)
+            .then(literal("rules").then(command("status", s -> ServerRules.status()))));
     }
 
     private String gateStatus() {

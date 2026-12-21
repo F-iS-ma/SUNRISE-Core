@@ -4,9 +4,9 @@
 
 이 프로젝트는 개발 과정에서 AI의 도움을 받았습니다.
 
-Minecraft Java Edition 1.20.1 전용 서버에서 네더와 엔드의 개방 시간을 관리하고, 저장된 월드를 검사해 필수 구조물과 바이옴을 포함하는 범위를 찾는 모드입니다. 두 기능은 별도로 켤 수 있습니다. 클라이언트에 Core를 요구하지 않도록 설정했으며 Chunky API를 사용하지 않습니다.
+Minecraft Java Edition 1.20.1 전용 서버에서 네더와 엔드의 개방 시간을 관리하고, 저장된 월드를 검사해 필수 구조물과 바이옴을 포함하는 범위를 찾는 모드입니다. 배낭 소지 한도, 주민 거래, 인챈트 테이블 규칙도 각각 설정할 수 있습니다. 클라이언트에 Core를 요구하지 않도록 설정했으며 Chunky API를 사용하지 않습니다.
 
-**검증 상태** · Java 17에서 Forge 전체 빌드와 JUnit 테스트 10개를 통과했습니다. 배포 JAR로 로컬 전용 서버를 실행했습니다. 실제 검증 범위와 남은 확인 사항은 [전용 서버 테스트](SERVER_TESTS.md)에서 볼 수 있습니다.
+**검증 상태** · Java 17에서 Forge 전체 빌드와 JUnit 테스트 16개를 통과했습니다. 배포 JAR로 로컬 전용 서버를 실행했습니다. [1.1.0 규칙 시험과 미실행 항목](RULE_TESTS.md) 및 [기존 기능 시험](SERVER_TESTS.md)을 확인하세요.
 
 ## 필수 의존성
 
@@ -23,6 +23,13 @@ Minecraft와 Forge 배포 페이지는 이 환경에서 접근이 차단됐습�
 |---|---|---|
 | [Chunky](https://github.com/pop4959/Chunky) | 개장 전 청크 사전 생성 | [1.4.0 소스](https://github.com/pop4959/Chunky/tree/1.4.0)를 Forge 47.4.0에 맞춰 별도 빌드해 검증. 공식 배포 JAR은 미검증 |
 
+| 선택 연동 | 시험 버전 | 공식 GitHub | 배포 |
+|---|---|---|---|
+| Backpacked | 3.0.0-beta.9 | [1.20.1 소스](https://github.com/MrCrayfish/Backpacked/tree/a76f5d1649b81cffe3bef695ea4dd317b8110947) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/backpacked) |
+| Framework | 0.8.0 | [Framework](https://github.com/MrCrayfish/Framework) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/framework) |
+
+Core는 서버에만 설치합니다. 배낭을 사용할 때는 Backpacked와 그 필수 의존성 Framework의 **Forge 1.20.1용** 파일을 서버와 클라이언트 양쪽에 설치하세요. 시험에는 배포처 접근 제한으로 공식 소스를 별도 빌드했습니다. 두 모드는 Core에 포함되지 않습니다.
+
 ## 빌드와 설치
 
 JDK 17을 지정한 뒤 저장소 루트에서 실행합니다. Windows에서는 `gradlew.bat`을 사용합니다.
@@ -32,10 +39,35 @@ JDK 17을 지정한 뒤 저장소 루트에서 실행합니다. Windows에서는
 ./gradlew clean build                  # Forge 개발 환경, 테스트 및 reobfJar
 ```
 
-1. 전체 빌드 성공 후 배포 파일은 `build/libs/sunrise_core-1.0.0.jar`입니다. 독립 검사 결과는 배포용이 아닙니다.
+1. 전체 빌드 성공 후 배포 파일은 `build/libs/sunrise_core-1.1.0.jar`입니다. 독립 검사 결과는 배포용이 아닙니다.
 2. 별도 폴더에 Forge 1.20.1 서버를 설치하고 서버를 중지한 상태에서 JAR을 `mods/`에 넣습니다. 기존 월드와 설정은 백업합니다.
 3. 서버 운영자가 Minecraft EULA를 확인하고 동의한 환경에서 Forge 서버를 실행합니다. 개발 서버는 `./gradlew runServer`이며 작업 폴더는 `run/`입니다.
 4. 최초 기동 때 서버 기준 `config/sunrise_core/`에 기본 설정이 생성됩니다. UTF-8로 한 줄에 `키=값`을 쓰고 주석은 별도 줄 첫 글자에 `#`을 씁니다. 아래 명령은 **권한 레벨 3 이상** 전용입니다. 콘솔에서는 앞의 슬래시를 뺍니다. 일반 플레이어의 명령 트리에는 Core가 표시되지 않지만 직접 자동완성 패킷을 보내면 최상위 이름 `sunrise`가 반환될 수 있습니다. 설정과 보고서 값은 제안하지 않습니다.
+
+## 서버 규칙
+
+서버의 [`config/sunrise_core/rules.properties`](src/main/resources/rules.properties)를 수정한 뒤 **`/reload`** 또는 서버 재시작으로 적용합니다. `/reload`는 데이터팩 전체를 다시 읽습니다. `/sunrise rules status`에서 적용값과 Backpacked 연동 여부를 확인하세요. 세 키를 모두 쓰고 값은 소문자 `true` 또는 `false`로 지정합니다. 잘못된 설정은 세 값 모두 이전 상태를 유지하며 첫 기동 오류 시 기본값을 사용합니다.
+
+| 키 | 기본값 | 켰을 때 |
+|---|---|---|
+| `limitBackpacks` | `true` | 장착, 인벤토리, 보조손, 커서의 Backpacked 배낭을 플레이어별로 합산해 추가 취득을 막습니다. |
+| `blockVillagerTrades` | `true` | 주민의 거래 화면 진입과 거래를 막습니다. 떠돌이 상인과 별도 상인, 주민의 거래 외 행동은 허용합니다. |
+| `blockEnchantingTables` | `true` | 결과가 `minecraft:enchanting_table`인 제작법을 동기화 전에 제거하고 설치된 테이블의 사용을 막습니다. 테이블을 재료로 쓰는 제작법과 모루는 유지합니다. |
+
+규칙을 켜면 이미 열린 제한 대상 거래·인챈트 메뉴도 닫힙니다. 거부 안내는 당사자에게만 전송하며 같은 동작이 이어지는 동안 억제합니다. 해당 규칙을 끄고 다시 로드하면 원래 동작으로 돌아갑니다.
+
+### Backpacked 적용 순서
+
+1. **기존 월드, 플레이어 데이터와 설정을 백업**합니다. 기존 설정에서 오프라인 플레이어를 포함한 전원의 여분 장착 배낭을 먼저 상자 등에 보관합니다. 정리가 끝나기 전에는 장착 한도를 낮추지 마세요. [원본의 목록 조회](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/BackpackHelper.java#L150-L160)가 슬롯 수를 맞추면서 초과 장비를 월드에 내보낼 수 있습니다.
+2. 서버를 중지하고 `config/backpacked.backpack.toml`의 `[equipable]`에서 `maxEquipable = 1`로 설정합니다. Core는 이 파일을 덮어쓰지 않습니다. 장착 한도만으로 직접 소지 수량은 제한되지 않습니다.
+3. 54칸 서버에서는 `config/backpacked.server.toml`의 `[backpack]`에서 `inventorySizeColumns = 9`, `inventorySizeRows = 6`인지 확인하세요. 시험한 beta.9의 [BackpackItem](https://github.com/MrCrayfish/Backpacked/blob/a76f5d1649b81cffe3bef695ea4dd317b8110947/common/src/main/java/com/mrcrayfish/backpacked/item/BackpackItem.java#L49-L57)은 이 값을 사용합니다. `backpacked.backpack.toml`의 `[inventory.size]`도 9×6으로 맞추고 54칸 전체를 개방하려면 `[inventory.slots]`의 `unlockAllSlots = true`를 확인하세요.
+4. 재시작 후 `limitBackpacks=true`, `Backpacked=true`를 확인합니다. 연동이 꺼지거나 모드가 없으면 `Backpacked=false`입니다. 모드를 설치하고 제한을 켰는데도 false면 로그와 버전을 확인하세요. 외부 상자에는 여러 개를 둘 수 있고 기존 초과분은 옮기거나 내려놓을 수 있습니다. 장착·해제와 일대일 교환에는 원본 모드의 제한이 적용됩니다.
+
+### 호환 범위
+
+Forge 이벤트가 없는 슬롯 변경 직전, 반복 빠른 이동, 크리에이티브 슬롯 설정, 주민 거래 시작과 인챈트 실행은 전용 서버 Mixin으로 검사합니다. 상인 종류와 블록 위치 확인, 드래그 초기화에 접근 변환기를 사용합니다. Backpacked는 선택적으로 연결하고 슬롯 수를 바꾸는 도우미 호출 없이 장착 데이터를 읽습니다. 선반·도크는 원본의 클릭 판정 메서드를 사용합니다. 버전 변경 시 매핑, 해당 메서드와 다른 모드의 메뉴 변경을 다시 확인하세요.
+
+관리자 지급 명령, 자체 인벤토리를 직접 수정하는 모드, 자체 제작 시스템이나 결과를 동적으로만 만드는 제작법은 별도 확인이 필요합니다. [서버 규칙 시험 기록과 재현 방법](RULE_TESTS.md)을 참고하세요.
 
 ## 차원 개방
 

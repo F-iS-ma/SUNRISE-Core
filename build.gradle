@@ -4,10 +4,11 @@ plugins {
 }
 
 group = 'dev.sunrise'
-version = '1.0.0'
+version = '1.1.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
     mappings channel: 'official', version: '1.20.1'
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     runs {
         server {
             workingDirectory project.file('run')
@@ -25,3 +26,5 @@ dependencies {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 test { useJUnitPlatform() }
 jar.finalizedBy('reobfJar')
+
+jar.manifest.attributes('MixinConfigs': 'sunrise_core.mixins.json')
